@@ -82,6 +82,9 @@ test('stores private claims and records only one return under simultaneous reque
   assert.equal(publicItem.claimCount, 2);
   assert.equal(publicItem.claims, undefined);
   assert.equal(publicItem.accessHash, undefined);
+  const withoutCode = await send(`${path}/claims`);
+  assert.equal(withoutCode.status, 403);
+  assert.deepEqual(withoutCode.data, { error: 'Enter the listing access code.' });
   assert.equal((await send(`${path}/claims`, undefined, '1'.repeat(48))).status, 403);
   const { data } = await send(`${path}/claims`, undefined, accessCode);
   assert.equal(data.claims[0].evidence, validClaim.evidence);
@@ -94,4 +97,18 @@ test('stores private claims and records only one return under simultaneous reque
   assert.ok(saved.claims.some(claim => saved.approvedClaimId.equals(claim._id)));
   assert.notEqual(saved.accessHash, accessCode);
   assert.equal((await send(`${path}/claims`, { ...validClaim, email: 'third@example.test' })).status, 409);
+});
+
+test('accepts only one of two simultaneous returns for the same claim', async () => {
+  const { data: { item, accessCode } } = await send('/items', validItem);
+  const path = `/items/${item._id}`;
+  assert.equal((await send(`${path}/claims`, validClaim)).status, 201);
+  const { data: { claims: [claim] } } = await send(`${path}/claims`, undefined, accessCode);
+  const approve = () => send(`${path}/return`, { claimId: claim._id }, accessCode);
+  const results = await Promise.all([approve(), approve()]);
+
+  assert.deepEqual(results.map(result => result.status).sort(), [200, 409]);
+  const saved = await db.collection('items').findOne({ _id: new ObjectId(item._id) });
+  assert.equal(saved.approvedClaimId.toHexString(), claim._id);
+  assert.equal(saved.returnedAt.toISOString(), results.find(result => result.status === 200).data.returnedAt);
 });

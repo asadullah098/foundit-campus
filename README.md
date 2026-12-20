@@ -80,8 +80,12 @@ The Node tests exercise Express over HTTP against a temporary MongoDB server. Th
 
 ## AI development experience
 
-OpenAI Codex assisted with implementation and verification. The separate [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) is installed locally and requires a Frigga sign-in. The Code0 activity record is pending that sign-in.
+OpenAI Codex assisted with implementation. During the testing and debugging phase, I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) with OpenRouter to review three parts of the local project. Code0 read the source and suggested checks. I compared those suggestions with the implementation and ran the checks separately.
 
-For each completed Code0 activity, record the prompt, the extension’s specific contribution, the verification you ran, and the outcome. Three candidate activities are reviewing claim privacy, checking competing return requests, and reviewing the mobile claim form.
+| Development activity | Code0’s contribution | Independent verification and outcome |
+| --- | --- | --- |
+| Claim privacy | Traced the public listing response and the finder-only claim endpoint. It spotted that the test covered a wrong access code but skipped the missing-header case. | Checked the public projection and the access-code parser in `server/app.js`. Added a MongoDB-backed HTTP assertion that an omitted access code returns 403 with only the error message. |
+| Concurrent returns | Explained how the conditional MongoDB update closes the listing atomically. It suggested racing two submissions for the same claim, which models a repeated click or retry. | Sent two concurrent HTTP requests for one claim against a fresh listing. Checked for one 200 and one 409, then read MongoDB to verify the persisted claim ID and timestamp matched the successful response. |
+| Mobile claim dialog | Suggested explicit overflow handling for long content and a custom keyboard focus trap. | Added vertical overflow and scroll containment. Verified in Chrome that a short mobile viewport can reach the submit button and that the native dialog automatically places focus inside and restores focus on Escape. The existing native dialog handles focus without a custom trap. |
 
 The six images in `public/photos/` were generated with built-in ImageGen from a studio flat-lay contact-sheet prompt. They depict headphones, a bottle, an umbrella, keys, a notebook, and a cap on separate pastel backgrounds.

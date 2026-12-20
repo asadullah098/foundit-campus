@@ -59,6 +59,19 @@ test('responsive board, persistent theme, and search feedback', async ({ page })
   await expect(page.getByRole('heading', { name: 'No matching items' })).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.getByRole('button', { name: 'Black wireless headphones' })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 480 });
+  const listing = page.getByRole('button', { name: 'Black wireless headphones' });
+  await listing.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: 'Close dialog' })).toBeFocused();
+  await expect(dialog).toHaveCSS('overscroll-behavior-y', 'contain');
+  const send = dialog.getByRole('button', { name: 'Send claim' });
+  await send.scrollIntoViewIfNeeded();
+  await expect(send).toBeInViewport();
+  expect(await dialog.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await expect(listing).toBeFocused();
 });
 
 test('capture demo board', async ({ page }) => {

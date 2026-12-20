@@ -129,6 +129,7 @@ nav a:hover, .nav-active { background: var(--active); color: var(--ink); }
 .site-footer > a:last-child { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
 .modal { width: min(530px, calc(100% - 24px)); max-height: calc(100dvh - 24px); max-width: none; padding: clamp(16px, 4vw, 27px); border: 1px solid var(--border); border-radius: 20px; color: var(--ink); background: var(--surface); box-shadow: 0 25px 80px #19132145; }
 .modal[open] { animation: arrive .22s ease both; }
+.modal { overflow-y: auto; overscroll-behavior: contain; }
 .modal.wide { width: min(650px, calc(100% - 24px)); }
 .modal::backdrop { background: #20183185; backdrop-filter: blur(4px); }
 @keyframes arrive { from { opacity: 0; transform: translateY(10px) scale(.99); } }
